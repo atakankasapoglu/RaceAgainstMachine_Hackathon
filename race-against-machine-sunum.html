@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Race Against Machine — Sunum</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #171b22;
+    --line: #2a303b;
+    --text: #e8eaed;
+    --muted: #9aa3b2;
+    --red: #e5483f;
+    --yellow: #ffd54a;
+    --blue: #4cc3ff;
+    --green: #5fd38a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+
+  .slide { position: absolute; inset: 0; padding: 6vh 7vw 9vh; display: none;
+    flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+  .tag { color: var(--red); font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+    font-size: 1.6vh; margin-bottom: 1.5vh; }
+  h1 { font-size: 7vh; line-height: 1.05; }
+  h2 { font-size: 5vh; margin-bottom: 3.5vh; }
+  h3 { font-size: 2.6vh; margin-bottom: 1vh; color: var(--yellow); }
+  p, li { font-size: 2.5vh; line-height: 1.5; color: var(--text); }
+  .muted { color: var(--muted); }
+  ul { list-style: none; }
+  li { padding-left: 2.2vh; position: relative; margin-bottom: 1.2vh; }
+  li::before { content: ""; position: absolute; left: 0; top: 1.3vh; width: 1vh; height: 1vh;
+    background: var(--red); transform: rotate(45deg); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3vh 4vw; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5vh 2.5vw; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 1.2vh; padding: 2.6vh 2.4vh; }
+  .card p, .card li { font-size: 2.2vh; }
+  .big { font-size: 6vh; font-weight: 800; color: var(--yellow); line-height: 1.1; }
+
+  .fill { color: var(--yellow); border-bottom: 2px dashed var(--yellow); padding: 0 .3em; }
+
+  .flow { display: flex; align-items: stretch; gap: 1.2vw; margin-top: 1vh; }
+  .flow .card { flex: 1; text-align: center; padding: 2vh 1vh; }
+  .flow .arrow { display: flex; align-items: center; color: var(--red); font-size: 4vh; }
+  .rowlabel { font-size: 1.8vh; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin: 2.5vh 0 1vh; }
+
+  code { font-family: Consolas, "Courier New", monospace; background: #222834; padding: .1em .4em; border-radius: .4em; font-size: .92em; }
+  .formula { font-family: Consolas, monospace; font-size: 2.6vh; background: var(--panel); border-left: 4px solid var(--blue);
+    padding: 1.6vh 2vh; margin: 1.5vh 0; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 2.3vh; }
+  th, td { text-align: left; padding: 1.3vh 1.5vh; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 1.7vh; letter-spacing: .08em; }
+
+  .phase { display: inline-block; background: var(--red); color: #fff; font-weight: 800; border-radius: .6vh;
+    padding: .3vh 1.2vh; font-size: 1.8vh; margin-right: 1vh; vertical-align: middle; }
+
+  /* alt çubuk */
+  #bar { position: fixed; left: 0; bottom: 0; height: .6vh; background: var(--red); transition: width .3s; }
+  #count { position: fixed; right: 2.5vw; bottom: 2.2vh; color: var(--muted); font-size: 1.8vh; }
+  #hint { position: fixed; left: 2.5vw; bottom: 2.2vh; color: #5b6372; font-size: 1.6vh; }
+
+  .stripe { position: absolute; right: 0; top: 0; bottom: 0; width: 38vw; opacity: .9; }
+</style>
+</head>
+<body>
+
+<!-- 1. KAPAK -->
+<section class="slide">
+  <svg class="stripe" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M60 520 C 20 380, 120 300, 90 200 S 220 40, 300 110 S 380 300, 300 380 S 160 470, 240 540"
+          fill="none" stroke="#2a303b" stroke-width="46" stroke-linecap="round"/>
+    <path d="M60 520 C 20 380, 120 300, 90 200 S 220 40, 300 110 S 380 300, 300 380 S 160 470, 240 540"
+          fill="none" stroke="#4cc3ff" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>
+    <circle cx="300" cy="110" r="11" fill="#e5483f"/>
+  </svg>
+  <div style="max-width: 55vw">
+    <div class="tag">42 İstanbul STEM · Hackathon</div>
+    <h1>Race Against Machine</h1>
+    <p style="font-size: 3.2vh; margin-top: 2vh;" class="muted">Hiç görmediği pistlerde araba süren bir Python botu</p>
+    <p style="margin-top: 5vh;">Bot: <span class="fill">Black Lion</span></p>
+    <p>Takım: <span class="fill">Ultras42</span></p>
+  </div>
+</section>
+
+<!-- 2. PROBLEM -->
+<section class="slide">
+  <div class="tag">Problem</div>
+  <h2>Bot ne yapmak zorunda?</h2>
+  <div class="grid3">
+    <div class="card"><h3>Her 50 ms'de karar</h3><p>Saniyede 20 tick. Her tick'te gaz, direksiyon ve boost.</p></div>
+    <div class="card"><h3>Bilinmeyen pist</h3><p>Pist yarış başında gelir: orta çizgi, genişlik, zemin, kerb.</p></div>
+    <div class="card"><h3>Gizli tutuş</h3><p>Asfalt, mıcır ve çim tutuşu her yarışta rastgele ve bota söylenmez.</p></div>
+    <div class="card"><h3>20 ms süre sınırı</h3><p>Tek CPU çekirdeği. Geç cevap verirsen yarış dışı kalırsın.</p></div>
+    <div class="card"><h3>Hasar kalıcı</h3><p>Duvar ve araç çarpışmaları motor gücünü kalıcı olarak düşürür.</p></div>
+    <div class="card"><h3>DNF = 0 puan</h3><p>Qualifying'de bitiremediğin pist sıfır puan.</p></div>
+  </div>
+</section>
+
+<!-- 3. MİMARİ -->
+<section class="slide">
+  <div class="tag">Mimari</div>
+  <h2>Botun yapısı</h2>
+  <div class="rowlabel">Yarış başında (init, bir kez)</div>
+  <div class="flow">
+    <div class="card"><h3>Pist modeli</h3><p>Eğrilik, sınırlar, hızlı arama</p></div>
+    <div class="arrow">›</div>
+    <div class="card"><h3>Yarış çizgisi</h3><p>Minimum eğrilik → minimum tur süresi</p></div>
+    <div class="arrow">›</div>
+    <div class="card"><h3>Hız profili</h3><p>Viraj limiti + ileri/geri geçiş</p></div>
+  </div>
+  <div class="rowlabel">Her tick'te</div>
+  <div class="flow">
+    <div class="card"><h3>Tahminci</h3><p>Gizli tutuşu ve yağmuru ölçer</p></div>
+    <div class="arrow">›</div>
+    <div class="card"><h3>Kontrolcü</h3><p>Aday hamleleri simüle eder</p></div>
+    <div class="arrow">›</div>
+    <div class="card"><h3>Boost + rakipler</h3><p>Enerji planı, çarpışmadan kaçınma</p></div>
+    <div class="arrow">›</div>
+    <div class="card"><h3>Cevap</h3><p><code>throttle steer boost</code></p></div>
+  </div>
+</section>
+
+<!-- 4. FAZ 0-1 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 0–1</span>Önce anlamak, sonra ölçmek</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Analiz</h3>
+      <ul>
+        <li>Kurallar ve motorun kaynak kodu satır satır okundu</li>
+        <li>Asıl referans olarak motor kodu esas alındı</li>
+        <li>Kurallar ile motor arasındaki farklar not edildi</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Test altyapısı</h3>
+      <ul>
+        <li>Botu onlarca pistte otomatik yarıştıran script'ler</li>
+        <li>Her pist için: süre, DNF, hasar, tick süresi</li>
+        <li>Her değişiklikten sonra önceki sürümle karşılaştırma</li>
+        <li>Çok araçlı testler (8 kopya, farklı grid sıraları)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5. FAZ 2 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 2</span>Birebir fizik + güvenli bot</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Fiziği kopyaladık</h3>
+      <p>Motorun fizik adımı Python'a birebir taşındı: direksiyon, sürtünme çemberi, kayma, lastik aşınması, duvarlar.</p>
+      <p style="margin-top:1.5vh">Organizatörlerin <code>physics.json</code> kayıtlarıyla <b>~9 basamak</b> doğrulukta eşleşti.</p>
+    </div>
+    <div class="card">
+      <h3>Hiç DNF olmayan temel bot</h3>
+      <ul>
+        <li>Temkinli hızla orta çizgi takibi</li>
+        <li>Kurtarma modu: takılma, ters yön, çim, duvar</li>
+        <li>Her tick try/except, hata olsa bile güvenli cevap</li>
+        <li>Bilinmeyen JSON alanları görmezden geliniyor</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. FAZ 3 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 3</span>Hızlı tur</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>Yarış çizgisi</h3>
+      <p>Pist sınırları içinde minimum eğrilik. Kerbler kullanılıyor, mıcır düşük tutuşlu sayılıyor.</p>
+    </div>
+    <div class="card">
+      <h3>Hız profili</h3>
+      <p>Her noktanın viraj limiti hesaplanıyor. İleri geçişte motor gücü, geri geçişte kaymadan frenleme.</p>
+    </div>
+    <div class="card">
+      <h3>Kontrolcü</h3>
+      <p>Her tick'te birkaç aday hamle kendi fizik modelimizle ileriye simüle ediliyor, en iyisi seçiliyor.</p>
+    </div>
+  </div>
+  <div class="formula" style="margin-top:3vh">v² / r ≤ μ · g · lastik tutuşu · downforce   →   virajdaki en yüksek hız</div>
+</section>
+
+<!-- 7. GİZLİ TUTUŞ -->
+<section class="slide">
+  <div class="tag">Kilit fikir</div>
+  <h2>Gizli tutuşu ölçmek</h2>
+  <div class="grid2">
+    <div>
+      <p>Tutuş katsayısı <b>μ</b> bota söylenmiyor. Ama fiziği birebir bildiğimiz için arabanın hareketi bize μ'yü veriyor.</p>
+      <ul style="margin-top:2.5vh">
+        <li><b>Direksiyon sınıra dayanınca:</b> yön değişimi <code>gripYaw</code> değerini verir, oradan μ çıkar. Kayma yok, ceza yok.</li>
+        <li><b>Sürtünme çemberi doyunca:</b> hız değişimi doğrudan μ'yü verir.</li>
+        <li>Asfalt, mıcır ve çim ayrı ayrı tahmin ediliyor. Temkinli başlayıp ilk saniyelerde gerçek değere yakınsıyor.</li>
+      </ul>
+    </div>
+    <div class="card" style="align-self:center">
+      <h3>Neden önemli?</h3>
+      <p>Sabit bir temkinli μ ile her virajda gereğinden yavaş gidilir. Ölçülen μ ile araba limitine yakın ama güvenli sürülüyor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FAZ 4 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 4</span>Boost, lastik, bitiş</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>Boost planı</h3>
+      <p>Enerji birim başına en çok zaman kazandıran yerlere harcanıyor: uzun düzlükler, yüksek hız. Frenlerden şarj hesaba katılıyor.</p>
+    </div>
+    <div class="card">
+      <h3>Lastik aşınması</h3>
+      <p>Gidilen mesafeden lastik tutuşu tam olarak hesaplanıyor, "cliff" dahil. Hız profili buna göre güncelleniyor.</p>
+    </div>
+    <div class="card">
+      <h3>Bitiş çizgisi</h3>
+      <p>Bitiş süresi çizgiyi geçme anına göre hesaplanıyor. Son düzlükte kalan enerji harcanıyor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. YAĞMUR -->
+<section class="slide">
+  <div class="tag">Kural değişikliği</div>
+  <h2>Yağmur geldi</h2>
+  <div class="grid2">
+    <div>
+      <div class="formula">grip = μ · (1 − rain · wetLoss)</div>
+      <ul style="margin-top:2vh">
+        <li>Bot yağmur şiddetini görüyor, ama ne kadar tutuş kaybettirdiğini (<code>wetLoss</code>) görmüyor</li>
+        <li>Yağmur yarış ortasında başlayabiliyor ya da durabiliyor</li>
+        <li>Tahminci yağmur değiştikçe tutuşu sürekli yeniden ölçüyor</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Nasıl test ettik?</h3>
+      <p>Aynı pisti farklı hava koşullarıyla koşturduk: tam yağmur, sonradan başlayan yağmur, kuruyan pist ve kuru.</p>
+      <p style="margin-top:1.5vh">Lastik seçimi: <span class="fill">[medium / wet]</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FAZ 5 SETUP -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 5</span>Araba ayarı</h2>
+  <div class="grid2">
+    <div>
+      <p>Ayarlar tahminle değil, ölçerek seçildi. Bütün kombinasyonlar onlarca pistte otomatik denendi. Tek pistte en iyi olan değil, ortalamada en sağlam olan seçildi.</p>
+    </div>
+    <table>
+      <tr><th>Ayar</th><th>Seçim</th></tr>
+      <tr><td>Wing</td><td><span class="fill">[ ]</span></td></tr>
+      <tr><td>Gearing</td><td><span class="fill">[ ]</span></td></tr>
+      <tr><td>Boost</td><td><span class="fill">[hybrid / overboost]</span></td></tr>
+      <tr><td>Lastik</td><td><span class="fill">[ ]</span></td></tr>
+      <tr><td>Gövde</td><td><span class="fill">[ ]</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 11. FAZ 6 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 6</span>Yarış zekâsı</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Rakipleri tahmin et</h3>
+      <ul>
+        <li>Diğer arabaların konumu birkaç tick ileriye simüle ediliyor</li>
+        <li>Rakiplerin ayarları ve enerjisi biliniyor, kimin boost yapabileceği görülüyor</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Temiz yarış</h3>
+      <ul>
+        <li>Çarpışmadan kaçınma: çarpmak bize de hasar veriyor</li>
+        <li>Sollama geniş bölümlerde ve fren noktalarında</li>
+        <li>İlk virajda risk alınmıyor</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12. FAZ 7 -->
+<section class="slide">
+  <div class="tag">Süreç</div>
+  <h2><span class="phase">FAZ 7</span>Sağlamlaştırma</h2>
+  <div class="grid3">
+    <div class="card"><div class="big"><span class="fill">[ ]</span> ms</div><p class="muted">ortalama tick süresi (limit 20 ms)</p></div>
+    <div class="card"><div class="big"><span class="fill">[ ]</span> ms</div><p class="muted">en kötü tick süresi</p></div>
+    <div class="card"><div class="big"><span class="fill">[ ]</span></div><p class="muted">test edilen pist sayısı</p></div>
+  </div>
+  <ul style="margin-top:3.5vh">
+    <li>Bir tick uzun sürerse daha basit bir karara düşen zaman koruması</li>
+    <li>Mesajlara yabancı alanlar eklenerek botun çökmediği test edildi</li>
+  </ul>
+</section>
+
+<!-- 13. SONUÇLAR -->
+<section class="slide">
+  <div class="tag">Sonuçlar</div>
+  <h2>Rakamlarla</h2>
+  <div class="grid3">
+    <div class="card"><div class="big"><span class="fill">[ ]</span></div><p class="muted">antrenman skoru (starter bot = 100 / pist)</p></div>
+    <div class="card"><div class="big"><span class="fill">[ ]</span></div><p class="muted">DNF sayısı</p></div>
+    <div class="card"><div class="big"><span class="fill">[ ]</span></div><p class="muted">starter'a göre tur süresi farkı</p></div>
+  </div>
+  <p class="muted" style="margin-top:3vh">Not: <span class="fill">[ekstra sonuç / qualifying sırası]</span></p>
+</section>
+
+<!-- 14. KAPANIŞ -->
+<section class="slide">
+  <div class="tag">Kapanış</div>
+  <h2>Öğrendiklerimiz</h2>
+  <ul>
+    <li>Önce güvenli bitiren bir bot yapmak, sonra hızlandırmak</li>
+    <li>Fiziği birebir bilmek: hem ölçüm hem planlama için temel</li>
+    <li>Her değişikliği ölçmek: hiçbir iyileştirmeyi tahminle kabul etmedik</li>
+    <li><span class="fill">[kendi notunuz]</span></li>
+  </ul>
+  <h1 style="margin-top:6vh; font-size:6vh">Teşekkürler!</h1>
+  <p class="muted">Sorular?</p>
+</section>
+
+<div id="bar"></div>
+<div id="hint">← → gezin · F tam ekran</div>
+<div id="count"></div>
+
+<script>
+  const slides = document.querySelectorAll(".slide");
+  let current = 0;
+
+  function show(i) {
+    if (i < 0 || i >= slides.length) return;
+    slides[current].classList.remove("active");
+    current = i;
+    slides[current].classList.add("active");
+    document.getElementById("count").textContent = (current + 1) + " / " + slides.length;
+    document.getElementById("bar").style.width = ((current + 1) / slides.length * 100) + "%";
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) show(current + 1);
+    if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) show(current - 1);
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+    if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.clientX > window.innerWidth / 2) show(current + 1);
+    else show(current - 1);
+  });
+
+  slides[0].classList.add("active");
+  show(0);
+</script>
+</body>
+</html>
